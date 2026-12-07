@@ -66,7 +66,7 @@ The [Logic2Text preparation script](scripts/prepare_logic2text.py) expects a dir
 
 ## Experiment entry points
 
-The following example assumes the processed LogicNLG data and the three trained Qwen adapters are available at the paths configured in [auto_cs.py](scripts/auto_cs.py) and [caption_once.py](scripts/caption_once.py). Use their checkpoint arguments if you keep adapters elsewhere. The evaluation script also reads test_lm.json from external/LogicNLG/data even without legacy metrics. Make the upstream LogicNLG repository available at external/LogicNLG before evaluating.
+The following example assumes the processed LogicNLG data and the three trained Qwen adapters are available at the paths configured in [auto_cs.py](scripts/auto_cs.py) and [caption_once.py](scripts/caption_once.py). Use their checkpoint arguments if you keep adapters elsewhere. The evaluation script also reads test_lm.json from external/LogicNLG/data even without legacy metrics. Make the upstream LogicNLG repository available at external/LogicNLG before evaluating. The [legacy setup script](scripts/setup_legacy_metrics.sh) downloads the upstream SP/NLI assets.
 
 ```bash
 python scripts/auto_cs.py --dataset logicnlg --split test --lam 0.3 --out outputs/auto_cs_v6
@@ -74,7 +74,7 @@ python scripts/caption_once.py --split test --run outputs/auto_cs_v6
 python scripts/eval_logicnlg.py --split test --input outputs/auto_cs_v6/logicnlg_test.caponce.json
 ```
 
-- **Single-statement VeriTℓT:** pass `--fixed-k --k 1` to [auto_cs.py](scripts/auto_cs.py). The archived Direct 2 baseline training settings are in [direct2_logic2text_one_sentence_23gb.yaml](configs/direct2_logic2text_one_sentence_23gb.yaml).
+- **Single-statement VeriTℓT:** pass `--fixed-k --k 1` to [auto_cs.py](scripts/auto_cs.py). The archived Direct 2 baseline training settings are in [direct2_logic2text_one_sentence_23gb.yaml](configs/direct2_logic2text_one_sentence_23gb.yaml). Train with [train_m2.py](scripts/train_m2.py) and that configuration, then run [infer_direct_one.py](scripts/infer_direct_one.py) with the selected adapter and --split test.
 - **LogicNLG legacy metrics:** add `--legacy` after providing parser_models/model.pt and NLI_models/model_ep4.pt under external/LogicNLG. See [logicnlg_legacy.py](src/veritlt/eval/logicnlg_legacy.py).
 - **Paired comparison with Direct 1:** [bootstrap_final.py](scripts/bootstrap_final.py) uses the per-sentence metric artifacts for both systems and resamples paired tables. The paper run used 10,000 resamples and seed 13.
 - **Ablations and RT statistics:** see [ablate.py](scripts/ablate.py), [ablation_report.py](scripts/ablation_report.py), [lambda_report.py](scripts/lambda_report.py), and [rt_stats.py](scripts/rt_stats.py).
@@ -84,4 +84,4 @@ python scripts/eval_logicnlg.py --split test --input outputs/auto_cs_v6/logicnlg
 
 The repository includes source code, selected configurations, and the aggregate Direct 2 comparison. End-to-end reproduction requires external benchmark files, model checkpoints, legacy evaluator assets for SP/NLI, and the stored prediction files required by the analysis scripts. The example commands document those entry points. A clean-environment reproduction of all paper results is pending.
 
-The logical-form operators build on [TℓT](https://github.com/alonsoapp/tlt) and [Logic2Text](https://github.com/czyssrs/Logic2Text). Upstream data, model weights, and software carry their respective terms. Raw annotator responses and private evaluation files are outside this repository.
+The logical-form operators build on [TℓT](https://github.com/alonsoapp/tlt) and [Logic2Text](https://github.com/czyssrs/Logic2Text). The upstream [Logic2Text license notice](third_party/Logic2Text-LICENSE.txt) is included. Upstream data, model weights, and software carry their respective terms. Raw annotator responses and private evaluation files are outside this repository.

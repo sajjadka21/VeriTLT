@@ -1,0 +1,4 @@
+# XAI go/no-go experiment (fits on an 8 GB GPU such as an RTX 3060)
+-r base.txt
+torch>=2.1          # install the CUDA build that matches your driver, see pytorch.org
+transformers>=4.40
