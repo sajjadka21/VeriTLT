@@ -243,6 +243,11 @@ def main():
         # gold LFs that make a false tie claim are not trained on (repair is for generation only)
         train = [e for e in load_split(pdir, "train") if check(e.lf_valuefree, e.header, e.rows, repair=False).ok]
         valid = load_split(pdir, "valid")
+        if task.name == "direct" and cfg["data"].get("dataset") == "logic2text":
+            from dataclasses import replace
+
+            train = [replace(e, logic_type="1") for e in train]
+            valid = [replace(e, logic_type="1") for e in valid]
     if cfg["data"].get("exclude_logicnlg_tables"):
         # tables that are also LogicNLG valid/test tables are never trained on (adapters used in the LogicNLG runs)
         from veritlt.data.overlap import is_eval_table
