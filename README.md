@@ -56,7 +56,7 @@ Retrieve benchmark files from their original sources.
 - [Logic2Text](https://github.com/czyssrs/Logic2Text) for logical-form supervision and controlled generation
 - [PLoG / CONTLOG](https://github.com/microsoft/PLOG/tree/main/data/contlog) for controlled generation with highlighted cells
 
-With the LogicNLG split files and TabFact tables in the paths shown below, prepare the processed JSONL inputs.
+Place the LogicNLG split files (train_lm.json, val_lm.json, and test_lm.json) under data/raw/logicnlg and the TabFact table CSVs under data/raw/tabfact/all_csv. Then prepare the processed JSONL inputs.
 
 ```bash
 python scripts/prepare_logicnlg.py data/raw/logicnlg data/raw/tabfact/all_csv data/processed/logicnlg
@@ -66,7 +66,7 @@ The [Logic2Text preparation script](scripts/prepare_logic2text.py) expects a dir
 
 ## Experiment entry points
 
-The following example assumes the processed LogicNLG data and the three trained Qwen adapters are available at the paths configured in [auto_cs.py](scripts/auto_cs.py) and [caption_once.py](scripts/caption_once.py). Use their checkpoint arguments if you keep adapters elsewhere.
+The following example assumes the processed LogicNLG data and the three trained Qwen adapters are available at the paths configured in [auto_cs.py](scripts/auto_cs.py) and [caption_once.py](scripts/caption_once.py). Use their checkpoint arguments if you keep adapters elsewhere. The evaluation script also reads test_lm.json from external/LogicNLG/data even without legacy metrics. Make the upstream LogicNLG repository available at external/LogicNLG before evaluating.
 
 ```bash
 python scripts/auto_cs.py --dataset logicnlg --split test --lam 0.3 --out outputs/auto_cs_v6
@@ -75,7 +75,7 @@ python scripts/eval_logicnlg.py --split test --input outputs/auto_cs_v6/logicnlg
 ```
 
 - **Single-statement VeriTℓT:** pass `--fixed-k --k 1` to [auto_cs.py](scripts/auto_cs.py). The archived Direct 2 baseline training settings are in [direct2_logic2text_one_sentence_23gb.yaml](configs/direct2_logic2text_one_sentence_23gb.yaml).
-- **LogicNLG legacy metrics:** add `--legacy` after provisioning the SP and NLI evaluators and their assets. See [logicnlg_legacy.py](src/veritlt/eval/logicnlg_legacy.py).
+- **LogicNLG legacy metrics:** add `--legacy` after providing parser_models/model.pt and NLI_models/model_ep4.pt under external/LogicNLG. See [logicnlg_legacy.py](src/veritlt/eval/logicnlg_legacy.py).
 - **Paired comparison with Direct 1:** [bootstrap_final.py](scripts/bootstrap_final.py) uses the per-sentence metric artifacts for both systems and resamples paired tables. The paper run used 10,000 resamples and seed 13.
 - **Ablations and RT statistics:** see [ablate.py](scripts/ablate.py), [ablation_report.py](scripts/ablation_report.py), [lambda_report.py](scripts/lambda_report.py), and [rt_stats.py](scripts/rt_stats.py).
 - **Controlled benchmarks:** see [l2t_benchmark.py](scripts/l2t_benchmark.py), [l2t_lfacc.py](scripts/l2t_lfacc.py), and [logtop_eval.py](scripts/logtop_eval.py).
