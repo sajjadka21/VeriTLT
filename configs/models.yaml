@@ -1,0 +1,14 @@
+# Every model the project uses. scripts/download_models.py fetches them into models/ (gitignored).
+# Sizes are download sizes, approximate.
+xai:
+  tapas_tabfact: google/tapas-large-finetuned-tabfact      # 1.4 GB  - XAI attributions, RTX 3060 OK
+planner:
+  tapex_large: microsoft/tapex-large                       # 1.6 GB  - M1 encoder
+verifiers:   # evaluation only (fidelity metrics)
+  tapex_tabfact: microsoft/tapex-large-finetuned-tabfact   # 1.6 GB
+  tapas_tabfact: google/tapas-large-finetuned-tabfact
+  nli_roberta: roberta-large-mnli                          # 1.4 GB  - fallback NLI judge
+llm:
+  backbone: Qwen/Qwen2.5-Coder-7B-Instruct                 # 15 GB   - M2/M3/M4 + LoRA, RTX 3090
+  backbone_small: Qwen/Qwen2.5-Coder-1.5B-Instruct         # 3 GB    - debugging on RTX 3060
+  judge: Qwen/Qwen2.5-14B-Instruct                         # 30 GB   - LLM-as-judge (4-bit on 3090)

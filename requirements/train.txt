@@ -1,0 +1,7 @@
+# Training M1-M4 (needs the 24 GB RTX 3090 for the 7B LLM with QLoRA)
+-r xai.txt
+peft>=0.11
+bitsandbytes>=0.43
+accelerate>=0.30
+datasets
+vllm

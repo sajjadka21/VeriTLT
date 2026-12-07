@@ -1,0 +1,23 @@
+# Back-parser v2 for M4: values read from the sentence, trained with value-swap augmentation (copy the sentence's
+# value even when it is wrong). Clean of LogicNLG valid/test tables.
+task: backparse_v
+data:
+  processed_dir: data/processed/logic2text
+  exclude_logicnlg_tables: true   # 904 train examples on LogicNLG valid/test tables
+  augment_value_swap: 0.5         # ~40% more examples: wrong value in both sentence and LF
+model:
+  name: Qwen/Qwen2.5-Coder-7B-Instruct
+  load_in_4bit: true
+  max_prompt_tokens: 1800        # long tables: rows dropped from the end, rows with marked cells kept
+  lora: {r: 16, alpha: 32, dropout: 0.05,
+         target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]}
+train:
+  seed: 13
+  epochs: 2
+  max_batch_tokens: 3072         # padded tokens per micro-batch (long tables go alone); OOM -> split
+  grad_accum: 4                  # ~4 micro-batches per optimizer step (~10-16 examples)
+  lr: 2.0e-4
+  warmup: 0.03
+  checkpoint_every: 150          # optimizer steps (~12 min); rerun continues from <output_dir>/last
+  eval_examples: 120             # fixed valid subset, greedy decoding at the end of each epoch
+output_dir: outputs/backparse_va/qwen7b_qlora

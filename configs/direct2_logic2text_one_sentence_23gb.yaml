@@ -1,0 +1,31 @@
+task: direct
+data:
+  dataset: logic2text
+  processed_dir: data/processed/logic2text
+  exclude_logicnlg_tables: true
+model:
+  name: Qwen/Qwen2.5-Coder-7B-Instruct
+  load_in_4bit: true
+  max_prompt_tokens: 1800
+  lora:
+    r: 16
+    alpha: 32
+    dropout: 0.05
+    target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+train:
+  seed: 13
+  epochs: 2
+  max_batch_tokens: 2048
+  grad_accum: 6
+  lr: 0.0002
+  warmup: 0.03
+  checkpoint_every: 150
+  eval_examples: 60
+output_dir: outputs/direct2_logic2text_one_sentence_23gb/qwen7b_qlora

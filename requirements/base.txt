@@ -1,0 +1,10 @@
+# Data preparation and LF executor (CPU only)
+pandas>=2.0
+numpy
+tqdm
+pyyaml
+treelib        # needed only by TlT's dataset-fix scripts
+nltk           # needed only by TlT's dataset-fix scripts
+# zss and editdistance are also needed by TlT's fix scripts; on new Python versions install with:
+#   pip install --use-pep517 zss editdistance
+pytest

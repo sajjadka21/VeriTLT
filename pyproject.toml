@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "veritlt"
+version = "0.1.0"
+description = "VeriTlT: verified, fully automatic logical table-to-text generation"
+requires-python = ">=3.10"
+dependencies = ["pandas>=2.0", "numpy", "tqdm", "pyyaml"]
+
+[project.optional-dependencies]
+xai = ["torch>=2.1", "transformers>=4.40"]
+train = ["torch>=2.1", "transformers>=4.40", "peft>=0.11", "bitsandbytes>=0.43", "accelerate>=0.30", "datasets", "vllm"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

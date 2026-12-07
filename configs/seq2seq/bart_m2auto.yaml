@@ -1,0 +1,23 @@
+# VeriTlT module 'm2auto' on facebook/bart-large (full fine-tuning; the backbone of PLoG / the LogicNLG baselines).
+# Same data and prompts as the QLoRA module (configs/m2auto.yaml). scripts/train_seq2seq.py
+task: m2auto
+data:
+  processed_dir: data/processed/logic2text
+  exclude_logicnlg_tables: true
+model:
+  name: facebook/bart-large
+  max_prompt_tokens: 1000         # encoder limit 1024: rows dropped from the end, marked rows kept
+  gradient_checkpointing: false
+train:
+  seed: 13
+  epochs: 10                      # best epoch on dev kept; stop after 'patience' epochs without gain
+  patience: 2
+  optimizer: adamw
+  lr: 3.0e-5
+  weight_decay: 0.01
+  warmup: 0.05
+  max_batch_tokens: 6144          # (input + target tokens) x batch size per micro-batch
+  grad_accum: 2
+  eval_examples: 200
+  checkpoint_every: 400
+output_dir: outputs/seq2seq/bart/m2auto

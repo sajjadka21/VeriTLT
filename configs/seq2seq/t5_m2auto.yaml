@@ -1,0 +1,22 @@
+# VeriTlT module 'm2auto' on google-t5/t5-large (full fine-tuning; the backbone of PLoG / the LogicNLG baselines).
+# Same data and prompts as the QLoRA module (configs/m2auto.yaml). scripts/train_seq2seq.py
+task: m2auto
+data:
+  processed_dir: data/processed/logic2text
+  exclude_logicnlg_tables: true
+model:
+  name: google-t5/t5-large
+  max_prompt_tokens: 1000         # encoder limit 1024: rows dropped from the end, marked rows kept
+  gradient_checkpointing: true
+train:
+  seed: 13
+  epochs: 10                      # best epoch on dev kept; stop after 'patience' epochs without gain
+  patience: 2
+  optimizer: adafactor
+  lr: 5.0e-4
+  warmup: 0.05
+  max_batch_tokens: 8192          # (input + target tokens) x batch size per micro-batch
+  grad_accum: 2
+  eval_examples: 200
+  checkpoint_every: 150
+output_dir: outputs/seq2seq/t5/m2auto

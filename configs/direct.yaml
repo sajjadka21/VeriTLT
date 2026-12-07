@@ -1,0 +1,23 @@
+# Same-backbone baseline WITHOUT logical forms: Qwen2.5-Coder-7B QLoRA, table -> all reference statements of the
+# table (one per line), trained on the official LogicNLG train split (like every published LogicNLG system).
+# Answers the reviewer question "is the gain just the 7B backbone?". Inference: scripts/infer_direct.py
+task: direct
+data:
+  dataset: logicnlg
+  processed_dir: data/processed/logicnlg
+model:
+  name: Qwen/Qwen2.5-Coder-7B-Instruct
+  load_in_4bit: true
+  max_prompt_tokens: 1800        # long tables: rows dropped from the end
+  lora: {r: 16, alpha: 32, dropout: 0.05,
+         target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]}
+train:
+  seed: 13
+  epochs: 2
+  max_batch_tokens: 2048         # shared card (VERITLT_GPU_GB cap): smaller micro-batches, OOM -> split
+  grad_accum: 6                  # same effective batch as 3072 x 4
+  lr: 2.0e-4
+  warmup: 0.03
+  checkpoint_every: 150
+  eval_examples: 60              # greedy decoding of all statements of a table is long
+output_dir: outputs/direct/qwen7b_qlora
